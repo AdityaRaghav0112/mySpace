@@ -1,9 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { createUserAction } from "@/app/users/actions";
+import { createUserAction, editUserAction } from "@/app/users/actions";
 
-export default function CreateUserModel() {
+type UserData = {
+    id: number;
+    name: string;
+    email: string;
+};
+
+type Props = {
+    user?: UserData;
+};
+
+export default function CreateUserModel({ user }: Props) {
     const [isOpen, setIsOpen] = useState(false);
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -15,7 +25,7 @@ export default function CreateUserModel() {
         const email = formData.get("email");
         const password = formData.get("password");
 
-        console.log({name, email, password});
+        console.log({ name, email, password });
     }
 
     return (
@@ -26,7 +36,7 @@ export default function CreateUserModel() {
                 onClick={() => setIsOpen(true)}
                 className="bg-blue-700/40 px-5 py-2 rounded-xl hover:scale-105 duration-100"
             >
-                Create New User
+                {user ? "Edit User" : "Create New User"}
             </button>
 
             {/* Modal */}
@@ -36,7 +46,7 @@ export default function CreateUserModel() {
 
                         <div className="mb-6 flex items-center justify-between">
                             <h2 className="text-xl font-semibold">
-                                Create New User
+                                {user ? "update info" : "create new user"}
                             </h2>
 
                             <button
@@ -49,7 +59,8 @@ export default function CreateUserModel() {
                         </div>
 
                         {/* Form */}
-                        <form action={createUserAction} className="space-y-4">
+                        <form action={user ? editUserAction : createUserAction} className="space-y-4">
+                            {user && <input type="hidden" name="id" value={user.id}></input>}
                             <div>
                                 <label className="mb-2 block text-sm">
                                     Name
@@ -58,6 +69,7 @@ export default function CreateUserModel() {
                                     type="text"
                                     name="name"
                                     placeholder="Enter name"
+                                    defaultValue={user?.name ?? ""}
                                     className="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 outline-none"
                                 />
                             </div>
@@ -69,12 +81,13 @@ export default function CreateUserModel() {
                                 <input
                                     type="email"
                                     name="email"
+                                    defaultValue={user?.email ?? ""}
                                     placeholder="Enter email"
                                     className="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 outline-none"
                                 />
                             </div>
 
-                            <div>
+                            {!user && (<div>
                                 <label className="mb-2 block text-sm">
                                     Password
                                 </label>
@@ -84,7 +97,7 @@ export default function CreateUserModel() {
                                     placeholder="Enter password"
                                     className="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 outline-none"
                                 />
-                            </div>
+                            </div>)}
 
                             <div className="flex justify-end gap-3 pt-4">
                                 <button
@@ -99,7 +112,7 @@ export default function CreateUserModel() {
                                     type="submit"
                                     className="rounded-lg bg-blue-600 px-4 py-2"
                                 >
-                                    Create User
+                                    {user? "Update" : "create new user"}
                                 </button>
                             </div>
                         </form>

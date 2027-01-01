@@ -23,3 +23,12 @@ export async function deleteUser( id: number): Promise<boolean>{
 
     return result.affectedRows > 0;
 }
+
+export async function editUser(
+    name: string,
+    email: string,
+    id: number): Promise<boolean>{
+    const [result] = await db.execute<ResultSetHeader>("update users set name = ?, email = ? where id = ?", [name, email, id])
+
+    return result.affectedRows > 0;
+}

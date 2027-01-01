@@ -1,8 +1,9 @@
-import { deleteUser, getAllUsers } from "@/lib/users";
+import { getAllUsers } from "@/lib/users";
 import CreateUserModel from "@/components/users/createUserModel";
 import { deleteUserAction } from "./actions";
+import { Suspense } from "react";
 
-const Page = async () => {
+async function UsersContent() {
     const users = await getAllUsers();
 
     return (
@@ -67,7 +68,7 @@ const Page = async () => {
                                                     : "—"}
                                             </td>
 
-                                            <td className="px-6 py-4">
+                                            <td className="px-6 py-4 flex gap-2">
                                                 <form action={deleteUserAction.bind(null, user.id)}>
                                                     <button
                                                         type="submit"
@@ -76,6 +77,16 @@ const Page = async () => {
                                                         Delete
                                                     </button>
                                                 </form>
+                                                {/* <form action={deleteUserAction.bind(null, user.id)}>
+                                                    <button
+                                                        type="submit"
+                                                        className="rounded-lg bg-green-600/20 px-3 py-2 text-green-400 hover:bg-green-600/30"
+                                                    >
+                                                        Edit
+                                                    </button>
+                                                </form> */}
+
+                                                <CreateUserModel user={user}/>
 
                                             </td>
                                         </tr>
@@ -98,6 +109,12 @@ const Page = async () => {
             </div>
         </div>
     );
-};
+}
 
-export default Page;
+export default function Page() {
+    return (
+        <Suspense fallback={<p className="p-6">Loading users...</p>}>
+            <UsersContent />
+        </Suspense>
+    );
+}

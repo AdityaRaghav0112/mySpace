@@ -1,6 +1,6 @@
 "use server";
 
-import { createUser, deleteUser } from "@/lib/users";
+import { createUser, deleteUser, editUser } from "@/lib/users";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 
@@ -28,6 +28,20 @@ export async function deleteUserAction(id: number){
     }
 
     deleteUser(id);
+
+    revalidatePath("/users");
+}
+
+export async function editUserAction(formData: FormData) {
+    const id = Number(formData.get("id") ?? "");
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+
+    if (!Number.isInteger(id) || id <= 0 || !name || !email) {
+        throw new Error("Invalid details");
+    }
+
+    await editUser(name, email, id);
 
     revalidatePath("/users");
 }

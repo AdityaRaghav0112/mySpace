@@ -21,11 +21,7 @@ export default function Page() {
 
   return (
     <div>
-      <h1>MySpace</h1>
-
-      <Suspense fallback={<p>Loading users...</p>}>
-        <GetUsers/>
-      </Suspense>
+      this is the fking main page
     </div>
   );
 }
