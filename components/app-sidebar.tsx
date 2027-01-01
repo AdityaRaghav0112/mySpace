@@ -11,6 +11,27 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { Suspense } from "react";
+import { getTasksDates } from "@/lib/tasks";
+
+async function TaskList() {
+  const userId = 1;
+  const tasks = await getTasksDates(userId);
+
+  return (
+    <SidebarMenu>
+      {tasks.map((task) => (
+        <SidebarMenuItem key={task.task_date}>
+          <SidebarMenuButton render={<Link href={`/tasks/${task.task_date}`}></Link>}>
+            {task.task_date}
+          </SidebarMenuButton>
+
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  )
+}
+
 
 export function AppSidebar() {
   return (
@@ -30,6 +51,14 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>tasks</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <Suspense fallback={<p className="px-2 text-sm text-muted-foreground">Loading tasks...</p>}>
+              <TaskList />
+            </Suspense>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
