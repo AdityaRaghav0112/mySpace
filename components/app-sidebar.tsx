@@ -19,7 +19,7 @@ async function TaskList() {
   const tasks = await getTasksDates(userId);
 
   return (
-    <SidebarMenu>
+    <SidebarMenu className="text-gray-500">
       {tasks.map((task) => (
         <SidebarMenuItem key={task.task_date}>
           <SidebarMenuButton render={<Link href={`/tasks/${task.task_date}`}></Link>}>
@@ -54,7 +54,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>tasks</SidebarGroupLabel>
+          <SidebarGroupLabel className="font-semibold">Tasks</SidebarGroupLabel>
           <SidebarGroupContent>
             <Suspense fallback={<p className="px-2 text-sm text-muted-foreground">Loading tasks...</p>}>
               <TaskList />

@@ -14,3 +14,10 @@ export async function getTasksDates(userId: number): Promise<Task[]> {
 
     return tasks;
 }
+
+
+export async function getTaskDetails(userId: number, date: string):Promise<Task[]>{
+    const [details] = await db.execute<Task[]>("select details from tasks where user_id = ? and task_date = ? order by created_at desc", [userId, date]);
+
+    return details;
+}
