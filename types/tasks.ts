@@ -11,6 +11,12 @@ export interface Task extends RowDataPacket {
     updated_at: Date;
 }
 
+export interface CustomTaskSummary extends RowDataPacket {
+    id: number;
+    details: string | null;
+    task_date: string | null;
+}
+
 export interface TaskDate extends RowDataPacket{
     task_date: string;
 }

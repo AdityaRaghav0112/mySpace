@@ -11,12 +11,3 @@ export const db = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0
 })
-
-
-try{
-    const connection = await db.getConnection();
-    console.log("database connected");
-    connection.release();
-} catch(e){
-    console.log("an error occured:", e);
-}

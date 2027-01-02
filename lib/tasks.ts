@@ -1,6 +1,5 @@
 import { db } from "@/config/db"
-import type { Task } from "@/types/tasks";
-import { ResultSetHeader } from "mysql2";
+import type { CustomTaskSummary, Task } from "@/types/tasks";
 
 export async function getOrCreateDailyTask(userId: number, date: string): Promise<Task> {
     await db.execute("insert into tasks (user_id, type, task_date) values (?, 'daily', ?) on duplicate key update id = LAST_INSERT_ID(id)", [userId, date]);
@@ -30,14 +29,13 @@ export async function getTasksDates(userId: number): Promise<Task[]> {
     return tasks;
 }
 
-export async function getCustomTasks(userId: number): Promise<Task[]> {
-    const [tasks] = await db.execute<Task[]>(
-        `SELECT details, DATE_FORMAT(task_date, '%Y-%m-%d') AS task_date
+export async function getCustomTasks(userId: number): Promise<CustomTaskSummary[]> {
+    const [tasks] = await db.execute<CustomTaskSummary[]>(
+        `SELECT id, details, DATE_FORMAT(task_date, '%Y-%m-%d') AS task_date
          FROM tasks
          WHERE user_id = ?
          AND type = 'custom'
-         AND task_date IS NOT NULL
-         ORDER BY task_date DESC`,
+         ORDER BY task_date DESC, id DESC`,
         [userId]
     );
 
@@ -45,11 +43,36 @@ export async function getCustomTasks(userId: number): Promise<Task[]> {
 }
 
 
-export async function getTaskDetails(userId: number, date: string): Promise<Task[]> {
-    const [details] = await db.execute<Task[]>(
-        "select id, details from tasks where user_id = ? and task_date = ? order by created_at desc",
+export async function getTaskDetails(
+    userId: number,
+    date: string
+): Promise<Task | null> {
+    const [tasks] = await db.execute<Task[]>(
+        `SELECT *
+         FROM tasks
+         WHERE user_id = ?
+         AND task_date = ?
+         AND type = 'daily'
+         LIMIT 1`,
         [userId, date]
     );
 
-    return details;
+    return tasks[0] ?? null;
+}
+
+export async function getCustomTaskById(
+    userId: number,
+    taskId: number
+): Promise<CustomTaskSummary | null> {
+    const [tasks] = await db.execute<CustomTaskSummary[]>(
+        `SELECT id, details, DATE_FORMAT(task_date, '%Y-%m-%d') AS task_date
+         FROM tasks
+         WHERE user_id = ?
+         AND id = ?
+         AND type = 'custom'
+         LIMIT 1`,
+        [userId, taskId]
+    );
+
+    return tasks[0] ?? null;
 }

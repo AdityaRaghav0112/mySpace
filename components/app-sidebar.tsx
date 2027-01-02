@@ -47,6 +47,8 @@ async function TaskList() {
 }
 
 async function CustomTaskList() {
+  await connection();
+
   const userId = 1;
   const customTasks = await getCustomTasks(userId);
 
@@ -54,7 +56,7 @@ async function CustomTaskList() {
     <SidebarMenu className="text-gray-500">
       {customTasks.map((ct) => (
         <SidebarMenuItem key={ct.id}>
-          <SidebarMenuButton render={<Link href={`/tasks/${ct.task_date}`} />}>
+          <SidebarMenuButton render={<Link href={`/tasks/notes/${ct.id}`} />}>
             {ct.details}
           </SidebarMenuButton>
         </SidebarMenuItem>
